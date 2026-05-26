@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SERA — Premium Nightlife</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0A0907; --bg2: #100F0C; --bg3: #161410; --bg4: #1E1B16;
+  --gold: #C9A84C; --goldL: #E8C97A; --goldD: rgba(201,168,76,0.16);
+  --goldB: rgba(201,168,76,0.30);
+  --cream: #F5F0E8; --c2: rgba(245,240,232,0.70); --c3: rgba(245,240,232,0.40);
+  --c4: rgba(245,240,232,0.14); --c5: rgba(245,240,232,0.06);
+  --green: #3DAA6E; --greenD: rgba(61,170,110,0.16);
+  --red: #D4574A; --redD: rgba(212,87,74,0.14);
+  --r6: 6px; --r10: 10px; --r16: 16px; --r999: 999px;
+}
+html, body { height: 100%; background: #1a1a1a; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; -webkit-font-smoothing: antialiased; }
+
+/* Phone shell */
+.phone-shell {
+  width: 390px; height: 844px; margin: 20px auto;
+  background: var(--bg); border-radius: 44px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px rgba(0,0,0,0.7);
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+@media (max-width: 430px) {
+  .phone-shell { width: 100%; height: 100vh; border-radius: 0; margin: 0; }
+  body { background: var(--bg); }
+}
+
+/* Notch */
+.notch { 
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px; background: #000; border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+/* Status bar */
+.status-bar {
+  height: 44px; display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 28px 6px; flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 600; color: var(--cream); }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons span { font-size: 13px; color: var(--cream); }
+
+/* Screen management */
+.screen { 
+  display: none; flex-direction: column; flex: 1; overflow: hidden;
+  animation: fadeIn 0.25s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Scrollable content */
+.scroll-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll-content::-webkit-scrollbar { display: none; }
+
+/* Tab bar */
+.tab-bar {
+  height: 82px; background: var(--bg2); border-top: 0.5px solid var(--c5);
+  display: flex; padding-bottom: 20px; flex-shrink: 0;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; cursor: pointer; padding-top: 10px;
+  border: none; background: none;
+}
+.tab-icon { font-size: 20px; transition: transform 0.1s; }
+.tab-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; color: var(--c3); }
+.tab-item.active .tab-label { color: var(--gold); }
+.tab-item.active .tab-icon { transform: scale(1.1); }
+.tab-item:active .tab-icon { transform: scale(0.9); }
+
+/* Typography */
+.eyebrow { font-size: 10px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; font-weight: 500; }
+.heading1 { font-size: 32px; font-weight: 300; color: var(--cream); line-height: 1.15; }
+.heading2 { font-size: 22px; font-weight: 400; color: var(--cream); }
+.body-text { font-size: 14px; color: var(--c3); line-height: 1.55; }
+.mono { font-family: 'SF Mono', 'Courier New', monospace; }
+
+/* Buttons */
+.btn-primary {
+  background: var(--gold); color: #0A0907; font-size: 16px; font-weight: 600;
+  padding: 16px; border-radius: var(--r6); border: none; width: 100%; cursor: pointer;
+  transition: opacity 0.15s; letter-spacing: 0.3px;
+}
+.btn-primary:active { opacity: 0.8; }
+.btn-secondary {
+  background: none; color: var(--c2); font-size: 15px; font-weight: 400;
+  padding: 15px; border-radius: var(--r6); border: 1px solid var(--c4); width: 100%; cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-secondary:active { opacity: 0.75; }
+
+/* Cards */
+.card {
+  background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--c5);
+  overflow: hidden; margin-bottom: 14px;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--r999);
+  font-size: 10px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+}
+.badge-gold { background: var(--goldD); border: 0.5px solid var(--goldB); color: var(--gold); }
+.badge-green { background: var(--greenD); color: var(--green); }
+.badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* Input */
+.input {
+  background: var(--bg3); border: 1px solid var(--c4); border-radius: var(--r6);
+  padding: 15px 18px; font-size: 18px; color: var(--cream); width: 100%;
+  font-family: inherit; outline: none; font-weight: 300;
+  transition: border-color 0.2s;
+}
+.input:focus { border-color: var(--gold); }
+.input::placeholder { color: var(--c3); }
+
+/* ═══════════════════════════════════
+   SCREEN: WELCOME
+═══════════════════════════════════ */
+#screen-welcome {
+  background: var(--bg);
+  justify-content: flex-end;
+}
+.welcome-bg {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.welcome-bg::before {
+  content: 'SERA';
+  position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%);
+  font-size: 130px; font-weight: 700; color: transparent;
+  -webkit-text-stroke: 1px rgba(201,168,76,0.06);
+  letter-spacing: 20px; white-space: nowrap;
+}
+.welcome-content { position: relative; z-index: 1; padding: 0 28px 0; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 0; }
+.welcome-logo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 32px; margin-top: auto; padding-top: 80px; }
+.logo-mark {
+  width: 48px; height: 48px; border-radius: 4px;
+  border: 1px solid var(--goldB); background: var(--goldD);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--gold); font-weight: 300; letter-spacing: 2px; margin-bottom: 4px;
+}
+.logo-name { font-size: 34px; font-weight: 200; color: var(--cream); letter-spacing: 16px; }
+.logo-sub { font-size: 9px; color: var(--c3); letter-spacing: 4px; text-transform: uppercase; }
+.welcome-tagline { margin-bottom: 28px; }
+.welcome-tagline p { font-size: 30px; font-weight: 300; color: var(--c2); line-height: 1.3; }
+.welcome-tagline p.gold { color: var(--gold); font-style: italic; }
+.welcome-tagline .sub { font-size: 13px; color: var(--c3); margin-top: 10px; line-height: 1.5; }
+.welcome-actions { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
+.welcome-note { font-size: 11px; color: var(--c3); text-align: center; line-height: 1.5; padding: 0 8px; }
+
+/* ═══════════════════════════════════
+   SCREEN: INVITE
+═══════════════════════════════════ */
+#screen-invite { padding: 20px 28px; }
+.screen-back { color: var(--gold); font-size: 14px; cursor: pointer; display: inline-block; margin-bottom: 32px; padding: 4px 0; }
+.otp-row { display: flex; gap: 8px; margin-top: 20px; }
+.otp-box {
+  flex: 1; height: 60px; background: var(--bg3); border: 1px solid var(--c4);
+  border-radius: var(--r6); font-size: 26px; color: var(--cream); font-weight: 300;
+  text-align: center; outline: none; font-family: inherit;
+  transition: border-color 0.2s; caret-color: var(--gold);
+}
+.otp-box.filled { border-color: var(--gold); background: var(--goldD); }
+.otp-box:focus { border-color: var(--gold); }
+
+/* ═══════════════════════════════════
+   SCREEN: HOME
+═══════════════════════════════════ */
+#screen-home { background: var(--bg); }
+.home-header { padding: 12px 22px 12px; flex-shrink: 0; }
+.home-greeting { font-size: 20px; font-weight: 300; color: var(--cream); }
+.home-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.home-meta-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.home-meta-text { font-size: 12px; color: var(--c3); }
+.home-sera { width: 36px; height: 36px; border-radius: 4px; border: 1px solid var(--goldB); background: var(--goldD); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--gold); font-weight: 300; }
+.city-scroll { display: flex; gap: 8px; padding: 0 22px 14px; overflow-x: auto; flex-shrink: 0; }
+.city-scroll::-webkit-scrollbar { display: none; }
+.city-pill {
+  padding: 7px 16px; border-radius: var(--r999); border: 1px solid var(--c4);
+  background: var(--bg2); color: var(--c3); font-size: 12px; cursor: pointer;
+  white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+}
+.city-pill.active { border-color: var(--gold); background: var(--goldD); color: var(--gold); font-weight: 500; }
+.section-row { display: flex; align-items: center; justify-content: space-between; padding: 0 22px 12px; }
+.section-lbl { font-size: 9px; color: var(--c3); letter-spacing: 3px; text-transform: uppercase; }
+.venue-list { padding: 0 20px; }
+
+/* Venue card */
+.venue-card {
+  background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--c5);
+  overflow: hidden; margin-bottom: 16px; cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.venue-card:active { transform: scale(0.98); opacity: 0.9; }
+.venue-img {
+  height: 150px; background: var(--bg4); display: flex;
+  align-items: center; justify-content: center; position: relative;
+  border-bottom: 0.5px solid var(--c5);
+}
+.venue-img-letter { font-size: 60px; font-weight: 200; color: var(--goldD); letter-spacing: 6px; }
+.venue-avail {
+  position: absolute; bottom: 10px; right: 12px;
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(10,9,7,0.85); padding: 4px 10px; border-radius: var(--r999);
+  border: 0.5px solid var(--goldB);
+}
+.venue-avail-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.venue-avail-text { font-size: 11px; color: var(--gold); font-weight: 500; }
+.venue-body { padding: 16px; }
+.venue-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.venue-name { font-size: 19px; font-weight: 400; color: var(--cream); }
+.venue-district { font-size: 12px; color: var(--c3); margin-top: 2px; }
+.venue-price { font-size: 14px; color: var(--gold); font-weight: 500; }
+.venue-desc { font-size: 12px; color: var(--c3); line-height: 1.55; margin-bottom: 10px; }
+.venue-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.venue-tag {
+  padding: 4px 10px; border-radius: var(--r999); border: 0.5px solid var(--c4);
+  background: var(--bg4); font-size: 10px; color: var(--c3);
+}
+.venue-tag.gold { border-color: var(--goldB); background: var(--goldD); color: var(--gold); font-weight: 500; }
+
+/* ═══════════════════════════════════
+   SCREEN: FLOOR MAP
+═══════════════════════════════════ */
+#screen-floor { background: var(--bg); }
+.floor-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 20px 12px; flex-shrink: 0;
+}
+.floor-back { color: var(--gold); font-size: 14px; cursor: pointer; padding: 4px 0; }
+.floor-title { text-align: center; }
+.floor-title-name { font-size: 17px; font-weight: 400; color: var(--cream); }
+.floor-title-sub { font-size: 11px; color: var(--c3); margin-top: 2px; }
+.floor-info { display: flex; gap: 8px; padding: 0 20px 12px; overflow-x: auto; flex-shrink: 0; }
+.floor-info::-webkit-scrollbar { display: none; }
+.info-chip { background: var(--bg3); border: 0.5px solid var(--c5); border-radius: var(--r6); padding: 8px 12px; flex-shrink: 0; }
+.info-chip-label { font-size: 8px; color: var(--c3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+.info-chip-val { font-size: 12px; color: var(--cream); }
+.floor-legend { display: flex; gap: 14px; padding: 0 20px 10px; flex-shrink: 0; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--c3); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+.floor-section-label { font-size: 8px; color: var(--c3); letter-spacing: 2px; text-transform: uppercase; padding: 0 20px 8px; flex-shrink: 0; }
+.floor-svg-wrap { flex: 1; overflow-y: auto; padding: 0 20px 20px; }
+.floor-svg-wrap::-webkit-scrollbar { display: none; }
+
+/* Table drawer */
+.table-drawer-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; display: none; }
+.table-drawer-bg.open { display: block; }
+.table-drawer {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 51;
+  background: var(--bg2); border-radius: 20px 20px 0 0;
+  border-top: 0.5px solid var(--c5); padding: 0 24px 32px;
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+}
+.table-drawer.open { transform: translateY(0); }
+.drawer-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--c4); margin: 12px auto 20px; }
+.drawer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.drawer-table-ref { font-size: 30px; font-weight: 300; color: var(--cream); }
+.drawer-section { font-size: 12px; color: var(--c3); margin-top: 4px; }
+.drawer-stats { display: flex; gap: 1px; background: var(--c5); border-radius: var(--r10); overflow: hidden; margin-bottom: 16px; }
+.drawer-stat { flex: 1; background: var(--bg3); padding: 12px; text-align: center; }
+.drawer-stat-label { font-size: 8px; color: var(--c3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.drawer-stat-val { font-size: 14px; color: var(--cream); font-weight: 400; }
+.drawer-stat-val.gold { color: var(--gold); font-weight: 500; }
+.drawer-deposit { background: var(--goldD); border: 0.5px solid var(--goldB); border-radius: var(--r10); padding: 16px; margin-bottom: 16px; }
+.drawer-deposit-label { font-size: 8px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px; }
+.drawer-deposit-amount { font-size: 30px; font-weight: 300; color: var(--gold); margin-bottom: 4px; }
+.drawer-deposit-note { font-size: 11px; color: var(--c3); line-height: 1.5; }
+.drawer-dismiss { color: var(--c3); font-size: 14px; text-align: center; cursor: pointer; padding: 8px 0 0; display: block; background: none; border: none; width: 100%; }
+
+/* ═══════════════════════════════════
+   SCREEN: BOOKING
+═══════════════════════════════════ */
+#screen-booking { background: var(--bg); }
+.booking-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 16px; flex-shrink: 0; }
+.booking-scroll { flex: 1; overflow-y: auto; padding: 0 20px; }
+.booking-scroll::-webkit-scrollbar { display: none; }
+.booking-card {
+  background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--c5);
+  overflow: hidden; margin-bottom: 20px;
+}
+.booking-card-header {
+  background: var(--goldD); border-bottom: 0.5px solid var(--goldB);
+  padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
+}
+.booking-venue { font-size: 20px; font-weight: 400; color: var(--cream); }
+.booking-table-num { font-size: 24px; font-weight: 300; color: var(--gold); }
+.booking-rows { }
+.booking-row { display: flex; justify-content: space-between; padding: 13px 20px; border-bottom: 0.5px solid var(--c5); }
+.booking-row:last-child { border-bottom: none; }
+.booking-row-label { font-size: 13px; color: var(--c3); }
+.booking-row-val { font-size: 13px; color: var(--cream); }
+.booking-row-val.gold { color: var(--gold); font-weight: 500; }
+.section-title { font-size: 9px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+.party-row { display: flex; align-items: center; gap: 0; margin-bottom: 20px; }
+.party-btn {
+  width: 48px; height: 48px; border-radius: var(--r6); border: 1px solid var(--c4);
+  background: var(--bg3); color: var(--cream); font-size: 22px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: background 0.15s;
+}
+.party-btn:active { background: var(--bg4); }
+.party-display { flex: 1; text-align: center; }
+.party-num { font-size: 32px; font-weight: 300; color: var(--cream); }
+.party-lbl { font-size: 11px; color: var(--c3); }
+.time-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.time-pill {
+  padding: 9px 16px; border-radius: var(--r999); border: 1px solid var(--c4);
+  background: var(--bg3); color: var(--c3); font-size: 13px; cursor: pointer;
+  transition: all 0.15s;
+}
+.time-pill.active { border-color: var(--gold); background: var(--goldD); color: var(--gold); font-weight: 500; }
+.deposit-breakdown { background: var(--bg3); border-radius: var(--r10); border: 0.5px solid var(--c5); padding: 18px; margin-bottom: 20px; }
+.deposit-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--c5); }
+.deposit-row:last-child { border-bottom: none; }
+.deposit-row-label { font-size: 13px; color: var(--c3); }
+.deposit-row-val { font-size: 13px; color: var(--cream); }
+.deposit-row-val.gold { color: var(--gold); font-weight: 500; }
+.booking-bottom {
+  border-top: 0.5px solid var(--c5); background: var(--bg2);
+  padding: 16px 20px 32px; flex-shrink: 0;
+}
+.booking-bottom-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.booking-bottom-label { font-size: 10px; color: var(--c3); letter-spacing: 1px; text-transform: uppercase; }
+.booking-bottom-amount { font-size: 28px; font-weight: 300; color: var(--gold); }
+.pay-btn {
+  background: var(--gold); color: #0A0907; font-size: 15px; font-weight: 600;
+  padding: 14px 24px; border-radius: var(--r6); border: none; cursor: pointer;
+  min-width: 160px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: opacity 0.15s;
+}
+.pay-btn:active { opacity: 0.8; }
+.secure-note { font-size: 11px; color: var(--c3); text-align: center; }
+
+/* ═══════════════════════════════════
+   SCREEN: CONFIRMATION
+═══════════════════════════════════ */
+#screen-confirmation { background: var(--bg); }
+.confirm-scroll { flex: 1; overflow-y: auto; padding: 0 24px 24px; }
+.confirm-scroll::-webkit-scrollbar { display: none; }
+.confirm-check {
+  width: 64px; height: 64px; border-radius: 50%; background: var(--greenD);
+  border: 1.5px solid var(--green); display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: var(--green); margin: 28px auto 16px;
+}
+.confirm-label { font-size: 9px; color: var(--green); letter-spacing: 4px; text-transform: uppercase; text-align: center; margin-bottom: 8px; }
+.confirm-heading { font-size: 28px; font-weight: 300; color: var(--cream); text-align: center; margin-bottom: 8px; }
+.confirm-sub { font-size: 13px; color: var(--c3); text-align: center; line-height: 1.6; max-width: 260px; margin: 0 auto 24px; }
+.confirm-card {
+  background: var(--bg3); border-radius: var(--r16);
+  border: 0.5px solid var(--goldB); overflow: hidden; margin-bottom: 16px;
+}
+.confirm-card-header {
+  background: var(--goldD); padding: 18px 20px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  border-bottom: 0.5px solid var(--goldB);
+}
+.confirm-venue-name { font-size: 19px; font-weight: 400; color: var(--cream); }
+.confirm-venue-loc { font-size: 12px; color: var(--c3); margin-top: 2px; }
+.confirm-table-badge { text-align: right; }
+.confirm-table-lbl { font-size: 7px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+.confirm-table-num { font-size: 26px; font-weight: 300; color: var(--gold); }
+.confirm-details { display: flex; flex-wrap: wrap; }
+.confirm-detail {
+  width: 50%; padding: 13px 16px; border-bottom: 0.5px solid var(--c5);
+  border-right: 0.5px solid var(--c5);
+}
+.confirm-detail:nth-child(2n) { border-right: none; }
+.confirm-detail:last-child, .confirm-detail:nth-last-child(2) { border-bottom: none; }
+.confirm-detail-label { font-size: 8px; color: var(--c3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.confirm-detail-val { font-size: 13px; color: var(--cream); }
+.confirm-detail-val.gold { color: var(--gold); font-weight: 500; }
+.confirm-ref { padding: 14px 20px; border-top: 0.5px solid var(--c5); }
+.confirm-ref-label { font-size: 8px; color: var(--c3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+.confirm-ref-val { font-size: 15px; color: var(--cream); font-family: 'SF Mono', 'Courier New', monospace; letter-spacing: 2px; }
+.confirm-qr { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 10px; }
+.qr-box {
+  width: 80px; height: 80px; background: var(--cream); border-radius: 4px;
+  display: grid; grid-template-columns: repeat(8,1fr); grid-template-rows: repeat(8,1fr); gap: 1px; padding: 5px;
+}
+.qr-cell { background: transparent; border-radius: 1px; }
+.qr-cell.on { background: #0A0907; }
+.qr-label { font-size: 11px; color: var(--c3); text-align: center; }
+.confirm-actions { display: flex; gap: 10px; margin-top: 4px; }
+.btn-share {
+  flex: 1; background: none; border: 1px solid var(--c4); color: var(--c2);
+  font-size: 14px; padding: 13px; border-radius: var(--r6); cursor: pointer;
+  transition: opacity 0.15s; font-family: inherit;
+}
+.btn-share:active { opacity: 0.75; }
+.confirm-note { font-size: 11px; color: var(--c3); text-align: center; margin-top: 8px; }
+
+/* ═══════════════════════════════════
+   SCREEN: BOOKINGS TAB
+═══════════════════════════════════ */
+#screen-bookings { background: var(--bg); }
+.bookings-header { padding: 12px 22px 16px; flex-shrink: 0; }
+.bookings-title { font-size: 26px; font-weight: 300; color: var(--cream); }
+.my-booking-card {
+  background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--c5);
+  overflow: hidden; margin-bottom: 14px;
+}
+.mbc-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px; border-bottom: 0.5px solid var(--c5); }
+.mbc-venue { font-size: 17px; font-weight: 400; color: var(--cream); }
+.mbc-sub { font-size: 12px; color: var(--c3); margin-top: 2px; }
+.mbc-status { padding: 4px 10px; border-radius: var(--r999); font-size: 10px; font-weight: 500; }
+.mbc-details { display: flex; flex-wrap: wrap; padding: 14px 16px; gap: 8px; }
+.mbc-detail { display: flex; align-items: center; gap: 5px; width: calc(50% - 4px); }
+.mbc-detail-text { font-size: 12px; color: var(--c2); }
+.mbc-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 0.5px solid var(--c5); background: var(--bg2); }
+.mbc-ref { font-size: 11px; color: var(--c3); font-family: 'SF Mono','Courier New',monospace; letter-spacing: 1px; }
+.mbc-view { padding: 5px 12px; border-radius: var(--r999); background: var(--goldD); border: 0.5px solid var(--goldB); font-size: 11px; color: var(--gold); cursor: pointer; }
+
+/* ═══════════════════════════════════
+   SCREEN: PROFILE TAB
+═══════════════════════════════════ */
+#screen-profile { background: var(--bg); }
+.profile-header { padding: 24px 22px 20px; text-align: center; flex-shrink: 0; }
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--goldD);
+  border: 1px solid var(--goldB); display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--gold); font-weight: 300; margin: 0 auto 12px;
+}
+.profile-name { font-size: 22px; font-weight: 400; color: var(--cream); }
+.profile-phone { font-size: 13px; color: var(--c3); margin-top: 4px; }
+.profile-city-badge { display: inline-block; margin-top: 8px; padding: 5px 14px; border-radius: var(--r999); border: 0.5px solid var(--goldB); background: var(--goldD); font-size: 11px; color: var(--gold); font-weight: 500; }
+.profile-stats { display: flex; gap: 2px; padding: 0 20px; margin-bottom: 24px; flex-shrink: 0; }
+.profile-stat { flex: 1; background: var(--bg3); padding: 14px; text-align: center; border-radius: var(--r6); border: 0.5px solid var(--c5); }
+.profile-stat-val { font-size: 22px; font-weight: 300; color: var(--cream); }
+.profile-stat-val.gold { color: var(--gold); }
+.profile-stat-lbl { font-size: 10px; color: var(--c3); letter-spacing: 1px; margin-top: 2px; }
+.referral-card { margin: 0 20px 20px; background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--goldB); padding: 18px; }
+.referral-code-box { background: var(--goldD); border-radius: var(--r6); padding: 14px; text-align: center; margin-bottom: 12px; }
+.referral-code { font-size: 20px; color: var(--gold); font-family: 'SF Mono','Courier New',monospace; letter-spacing: 3px; font-weight: 500; }
+.referral-earn { font-size: 12px; color: var(--c3); line-height: 1.6; margin-bottom: 12px; }
+.menu-card { margin: 0 20px; background: var(--bg3); border-radius: var(--r16); border: 0.5px solid var(--c5); overflow: hidden; }
+.menu-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; border-bottom: 0.5px solid var(--c5); cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-item-left { font-size: 14px; color: var(--c2); }
+.menu-item-right { display: flex; align-items: center; gap: 6px; }
+.menu-item-val { font-size: 13px; color: var(--c3); }
+.menu-item-arrow { font-size: 18px; color: var(--c3); }
+.signout-btn { margin: 16px 20px 0; padding: 13px; border-radius: var(--r6); border: 1px solid var(--redD); background: var(--redD); color: var(--red); font-size: 14px; text-align: center; cursor: pointer; }
+
+/* Spinners / loading */
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(10,9,7,0.3); border-top-color: #0A0907; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="notch"></div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-time" id="statusTime">22:14</span>
+    <div class="status-icons">
+      <span>●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: WELCOME ═══ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-bg"></div>
+    <div class="welcome-content">
+      <div class="welcome-logo">
+        <div class="logo-mark">S</div>
+        <div class="logo-name">SERA</div>
+        <div class="logo-sub">Premium Nightlife</div>
+      </div>
+      <div class="welcome-tagline">
+        <p>Open the app.</p>
+        <p>See the floor.</p>
+        <p class="gold">Book the table.</p>
+        <p class="sub">Say your name at the door.</p>
+      </div>
+      <div style="margin-bottom: 20px;">
+        <span class="badge badge-gold"><span class="badge-dot"></span>INVITE ONLY · MAYFAIR · IBIZA · DUBAI</span>
+      </div>
+    </div>
+    <div class="welcome-actions" style="padding: 0 28px 32px;">
+      <button class="btn-primary" onclick="goTo('screen-invite')">I have an invite</button>
+      <button class="btn-secondary" onclick="goTo('screen-invite')">Apply for access</button>
+      <p class="welcome-note">Membership is by referral only. SERA is a private platform for vetted guests.</p>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: INVITE ═══ -->
+  <div class="screen" id="screen-invite">
+    <div style="flex:1; padding: 20px 28px; display:flex; flex-direction:column; overflow-y:auto;">
+      <div class="screen-back" onclick="goTo('screen-welcome')">← Back</div>
+      <div class="eyebrow" style="margin-bottom:10px;">MEMBER ACCESS</div>
+      <div class="heading1" style="margin-bottom:12px;">Enter your<br>invite code.</div>
+      <p class="body-text" style="margin-bottom:24px;">Type any 6 characters to continue. In production this validates against real invite codes.</p>
+      <div class="otp-row" id="otpRow">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,0)" onkeydown="otpKey(event,0)" id="otp0">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,1)" onkeydown="otpKey(event,1)" id="otp1">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,2)" onkeydown="otpKey(event,2)" id="otp2">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,3)" onkeydown="otpKey(event,3)" id="otp3">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,4)" onkeydown="otpKey(event,4)" id="otp4">
+        <input class="otp-box" maxlength="1" oninput="otpInput(this,5)" onkeydown="otpKey(event,5)" id="otp5">
+      </div>
+      <div style="flex:1;"></div>
+      <button class="btn-primary" onclick="goTo('screen-home')" style="margin-bottom:16px;">Continue</button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: HOME ═══ -->
+  <div class="screen" id="screen-home">
+    <div class="home-header" style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="home-greeting">Good evening, Kai.</div>
+        <div class="home-meta">
+          <div class="home-meta-dot"></div>
+          <span class="home-meta-text" id="homeDate">Tuesday 26 May · London</span>
+        </div>
+      </div>
+      <div class="home-sera">S</div>
+    </div>
+    <div class="city-scroll">
+      <div class="city-pill active">London</div>
+      <div class="city-pill">Dubai</div>
+      <div class="city-pill">Ibiza</div>
+      <div class="city-pill">New York</div>
+      <div class="city-pill">Mykonos</div>
+    </div>
+    <div class="section-row">
+      <span class="section-lbl">OPEN TONIGHT</span>
+      <span class="badge badge-green" style="font-size:9px;"><span class="badge-dot"></span>LIVE</span>
+    </div>
+    <div class="scroll-content" style="padding: 0 20px 20px;">
+      <!-- Maddox -->
+      <div class="venue-card" onclick="openVenue('maddox')">
+        <div class="venue-img">
+          <span class="venue-img-letter">M</span>
+          <div class="venue-avail"><div class="venue-avail-dot"></div><span class="venue-avail-text">7 tables</span></div>
+        </div>
+        <div class="venue-body">
+          <div class="venue-top">
+            <div>
+              <div class="venue-name">Maddox</div>
+              <div class="venue-district">Mayfair · London</div>
+            </div>
+            <div class="venue-price">From £1.5k</div>
+          </div>
+          <div class="venue-desc">Mayfair's most iconic club. Thursday through Saturday. The Green Room for private groups.</div>
+          <div class="venue-tags">
+            <span class="venue-tag">Hip-hop / House</span>
+            <span class="venue-tag">Opens 22:00</span>
+            <span class="venue-tag gold">View floor →</span>
+          </div>
+        </div>
+      </div>
+      <!-- Tape -->
+      <div class="venue-card" onclick="openVenue('tape')">
+        <div class="venue-img" style="background:#14120E;">
+          <span class="venue-img-letter">T</span>
+          <div class="venue-avail"><div class="venue-avail-dot"></div><span class="venue-avail-text">5 tables</span></div>
+        </div>
+        <div class="venue-body">
+          <div class="venue-top">
+            <div>
+              <div class="venue-name">Tape London</div>
+              <div class="venue-district">Mayfair · London</div>
+            </div>
+            <div class="venue-price">From £1k</div>
+          </div>
+          <div class="venue-desc">Live music and DJs in the heart of Mayfair. Wednesday through Saturday.</div>
+          <div class="venue-tags">
+            <span class="venue-tag">Hip-hop / R&B</span>
+            <span class="venue-tag">Opens 21:00</span>
+            <span class="venue-tag gold">View floor →</span>
+          </div>
+        </div>
+      </div>
+      <!-- Cirque -->
+      <div class="venue-card" onclick="openVenue('cirque')">
+        <div class="venue-img" style="background:#120E14;">
+          <span class="venue-img-letter">C</span>
+          <div class="venue-avail"><div class="venue-avail-dot"></div><span class="venue-avail-text">4 tables</span></div>
+        </div>
+        <div class="venue-body">
+          <div class="venue-top">
+            <div>
+              <div class="venue-name">Cirque le Soir</div>
+              <div class="venue-district">Soho · London</div>
+            </div>
+            <div class="venue-price">From £1k</div>
+          </div>
+          <div class="venue-desc">Luxury circus-themed nightclub in the heart of Soho.</div>
+          <div class="venue-tags">
+            <span class="venue-tag">Open format</span>
+            <span class="venue-tag">Opens 22:00</span>
+            <span class="venue-tag gold">View floor →</span>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px;"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-item active" onclick="switchTab('home')">
+        <span class="tab-icon">⊞</span>
+        <span class="tab-label">Venues</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('bookings')">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">Bookings</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('profile')">
+        <span class="tab-icon">○</span>
+        <span class="tab-label">Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: FLOOR MAP ═══ -->
+  <div class="screen" id="screen-floor">
+    <div class="floor-header">
+      <span class="floor-back" onclick="goTo('screen-home')">← Back</span>
+      <div class="floor-title">
+        <div class="floor-title-name" id="floorVenueName">Maddox</div>
+        <div class="floor-title-sub">Mayfair</div>
+      </div>
+      <span class="badge badge-green" style="font-size:9px;"><span class="badge-dot"></span>Live</span>
+    </div>
+    <div class="floor-info">
+      <div class="info-chip"><div class="info-chip-label">Opens</div><div class="info-chip-val">22:00</div></div>
+      <div class="info-chip"><div class="info-chip-label">Min spend</div><div class="info-chip-val" id="floorMinSpend">£1,500</div></div>
+      <div class="info-chip"><div class="info-chip-label">Music</div><div class="info-chip-val" id="floorMusic">Hip-hop</div></div>
+      <div class="info-chip"><div class="info-chip-label">Dress</div><div class="info-chip-val">Smart</div></div>
+    </div>
+    <div class="floor-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold);"></div>Available</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--goldL);opacity:0.5;"></div>Held</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2a2520;border:1px solid #333;"></div>Booked</div>
+    </div>
+    <div class="floor-section-label">FLOOR PLAN — TAP A GOLD TABLE TO BOOK</div>
+    <div class="floor-svg-wrap" style="flex:1;">
+      <svg id="floorSvg" viewBox="0 0 310 590" width="100%" style="max-height:400px;">
+        <!-- Background -->
+        <rect x="0" y="0" width="310" height="590" fill="#0D0C09" rx="12"/>
+        <!-- Dividers -->
+        <line x1="20" y1="128" x2="290" y2="128" stroke="rgba(245,240,232,0.05)" stroke-width="1"/>
+        <line x1="20" y1="238" x2="290" y2="238" stroke="rgba(245,240,232,0.05)" stroke-width="1"/>
+        <line x1="20" y1="355" x2="290" y2="355" stroke="rgba(245,240,232,0.05)" stroke-width="1"/>
+        <line x1="20" y1="465" x2="290" y2="465" stroke="rgba(245,240,232,0.05)" stroke-width="1"/>
+        <!-- DJ Booth -->
+        <rect x="110" y="18" width="90" height="32" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.35)" stroke-width="1" rx="5"/>
+        <text x="155" y="38" fill="rgba(201,168,76,0.7)" font-size="8" text-anchor="middle" letter-spacing="2" font-weight="500">DJ BOOTH</text>
+        <!-- Section labels -->
+        <text x="22" y="58" fill="rgba(245,240,232,0.18)" font-size="7" letter-spacing="2">MAIN FLOOR</text>
+        <text x="22" y="248" fill="rgba(245,240,232,0.18)" font-size="7" letter-spacing="2">VIP ROOM</text>
+        <text x="22" y="368" fill="rgba(245,240,232,0.18)" font-size="7" letter-spacing="2">GREEN ROOM</text>
+        <text x="22" y="475" fill="rgba(245,240,232,0.18)" font-size="7" letter-spacing="2">BAR</text>
+        <!-- Main floor tables -->
+        <g class="table-group" data-id="T1" data-status="available" data-min="1500" data-cap="4-8" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="30" y="68" width="68" height="48" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="64" y="97" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T1</text>
+        </g>
+        <g class="table-group" data-id="T2" data-status="booked" data-min="1500" data-cap="4-8" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="120" y="68" width="68" height="48" fill="rgba(30,27,22,0.9)" stroke="rgba(245,240,232,0.1)" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="154" y="97" fill="rgba(245,240,232,0.22)" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T2</text>
+        </g>
+        <g class="table-group" data-id="T3" data-status="available" data-min="1500" data-cap="4-8" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="210" y="68" width="68" height="48" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="244" y="97" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T3</text>
+        </g>
+        <g class="table-group" data-id="T4" data-status="available" data-min="2000" data-cap="4-10" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="30" y="148" width="68" height="48" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="64" y="177" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T4</text>
+        </g>
+        <g class="table-group" data-id="T5" data-status="held" data-min="2000" data-cap="4-10" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="120" y="148" width="68" height="48" fill="rgba(212,150,58,0.22)" stroke="#D4963A" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="154" y="177" fill="#D4963A" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T5</text>
+        </g>
+        <g class="table-group" data-id="T6" data-status="available" data-min="2000" data-cap="4-10" data-section="Main Floor" onclick="selectTable(this)">
+          <rect x="210" y="148" width="68" height="48" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" rx="4" class="table-rect"/>
+          <text x="244" y="177" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600" letter-spacing="1">T6</text>
+        </g>
+        <!-- VIP tables -->
+        <g class="table-group" data-id="VIP1" data-status="available" data-min="3500" data-cap="6-14" data-section="VIP Room" onclick="selectTable(this)">
+          <rect x="28" y="258" width="78" height="58" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1.5" rx="5" class="table-rect"/>
+          <text x="67" y="291" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="700" letter-spacing="1">VIP1</text>
+        </g>
+        <g class="table-group" data-id="VIP2" data-status="booked" data-min="3500" data-cap="6-14" data-section="VIP Room" onclick="selectTable(this)">
+          <rect x="156" y="258" width="78" height="58" fill="rgba(30,27,22,0.9)" stroke="rgba(245,240,232,0.1)" stroke-width="1" rx="5" class="table-rect"/>
+          <text x="195" y="291" fill="rgba(245,240,232,0.22)" font-size="9" text-anchor="middle" font-weight="700" letter-spacing="1">VIP2</text>
+        </g>
+        <!-- Green room -->
+        <g class="table-group" data-id="GR1" data-status="available" data-min="5000" data-cap="8-20" data-section="Green Room" onclick="selectTable(this)">
+          <rect x="72" y="372" width="164" height="58" fill="rgba(201,168,76,0.12)" stroke="#C9A84C" stroke-width="1.5" rx="5" class="table-rect"/>
+          <text x="154" y="406" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="700" letter-spacing="2">GREEN ROOM</text>
+        </g>
+        <!-- Bar tables -->
+        <g class="table-group" data-id="B1" data-status="available" data-min="800" data-cap="2-4" data-section="Bar" onclick="selectTable(this)">
+          <circle cx="55" cy="508" r="26" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" class="table-rect"/>
+          <text x="55" y="513" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600">B1</text>
+        </g>
+        <g class="table-group" data-id="B2" data-status="booked" data-min="800" data-cap="2-4" data-section="Bar" onclick="selectTable(this)">
+          <circle cx="135" cy="508" r="26" fill="rgba(30,27,22,0.9)" stroke="rgba(245,240,232,0.1)" stroke-width="1" class="table-rect"/>
+          <text x="135" y="513" fill="rgba(245,240,232,0.22)" font-size="9" text-anchor="middle" font-weight="600">B2</text>
+        </g>
+        <g class="table-group" data-id="B3" data-status="available" data-min="800" data-cap="2-4" data-section="Bar" onclick="selectTable(this)">
+          <circle cx="215" cy="508" r="26" fill="rgba(201,168,76,0.16)" stroke="#C9A84C" stroke-width="1" class="table-rect"/>
+          <text x="215" y="513" fill="#C9A84C" font-size="9" text-anchor="middle" font-weight="600">B3</text>
+        </g>
+      </svg>
+    </div>
+    <!-- Table drawer -->
+    <div class="table-drawer-bg" id="drawerBg" onclick="closeDrawer()">
+      <div class="table-drawer" id="tableDrawer" onclick="event.stopPropagation()">
+        <div class="drawer-handle"></div>
+        <div class="drawer-top">
+          <div>
+            <div class="drawer-table-ref" id="drawerRef">T6</div>
+            <div class="drawer-section" id="drawerSection">Main Floor</div>
+          </div>
+          <span class="badge badge-green"><span class="badge-dot"></span>Available</span>
+        </div>
+        <div class="drawer-stats">
+          <div class="drawer-stat">
+            <div class="drawer-stat-label">Min spend</div>
+            <div class="drawer-stat-val gold" id="drawerMin">£2,000</div>
+          </div>
+          <div class="drawer-stat">
+            <div class="drawer-stat-label">Capacity</div>
+            <div class="drawer-stat-val" id="drawerCap">4–10 guests</div>
+          </div>
+          <div class="drawer-stat">
+            <div class="drawer-stat-label">Section</div>
+            <div class="drawer-stat-val" id="drawerSec2">Main Floor</div>
+          </div>
+        </div>
+        <div class="drawer-deposit">
+          <div class="drawer-deposit-label">DEPOSIT DUE NOW</div>
+          <div class="drawer-deposit-amount" id="drawerDeposit">£500</div>
+          <div class="drawer-deposit-note">25% of minimum spend · counted toward your tab on the night</div>
+        </div>
+        <button class="btn-primary" onclick="bookTable()" id="drawerBookBtn">Book Table T6</button>
+        <button class="drawer-dismiss" onclick="closeDrawer()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: BOOKING ═══ -->
+  <div class="screen" id="screen-booking">
+    <div class="booking-header">
+      <span style="color:var(--gold);font-size:14px;cursor:pointer;" onclick="closeDrawer();goTo('screen-floor')">← Back</span>
+      <span style="font-size:16px;color:var(--cream);">Confirm Booking</span>
+      <span style="width:40px;"></span>
+    </div>
+    <div class="booking-scroll">
+      <div class="booking-card">
+        <div class="booking-card-header">
+          <div class="booking-venue" id="bookingVenue">Maddox</div>
+          <div class="booking-table-num" id="bookingTableNum">T6</div>
+        </div>
+        <div class="booking-rows">
+          <div class="booking-row"><span class="booking-row-label">Date</span><span class="booking-row-val" id="bookingDate">Wednesday 27 May</span></div>
+          <div class="booking-row"><span class="booking-row-label">Section</span><span class="booking-row-val" id="bookingSection">Main Floor</span></div>
+          <div class="booking-row"><span class="booking-row-label">Min spend</span><span class="booking-row-val gold" id="bookingMin">£2,000</span></div>
+          <div class="booking-row"><span class="booking-row-label">Capacity</span><span class="booking-row-val" id="bookingCap">4–10 guests</span></div>
+        </div>
+      </div>
+      <div class="section-title">PARTY SIZE</div>
+      <div class="party-row" style="margin-bottom:20px;">
+        <button class="party-btn" onclick="adjustParty(-1)">−</button>
+        <div class="party-display">
+          <div class="party-num" id="partyNum">4</div>
+          <div class="party-lbl">guests</div>
+        </div>
+        <button class="party-btn" onclick="adjustParty(1)">+</button>
+      </div>
+      <div class="section-title">ARRIVAL TIME</div>
+      <div class="time-row" id="timeRow">
+        <div class="time-pill" onclick="selectTime(this)">21:30</div>
+        <div class="time-pill active" onclick="selectTime(this)">22:00</div>
+        <div class="time-pill" onclick="selectTime(this)">22:30</div>
+        <div class="time-pill" onclick="selectTime(this)">23:00</div>
+        <div class="time-pill" onclick="selectTime(this)">23:30</div>
+        <div class="time-pill" onclick="selectTime(this)">00:00</div>
+      </div>
+      <div class="section-title">PAYMENT</div>
+      <div class="deposit-breakdown">
+        <div class="deposit-row"><span class="deposit-row-label">Deposit (25%)</span><span class="deposit-row-val gold" id="depositAmt">£500</span></div>
+        <div class="deposit-row"><span class="deposit-row-label">Remaining on the night</span><span class="deposit-row-val" id="depositRem">£1,500</span></div>
+        <div class="deposit-row"><span class="deposit-row-label" style="color:var(--cream);">Minimum total spend</span><span class="deposit-row-val gold" id="depositTotal">£2,000</span></div>
+      </div>
+      <p style="font-size:11px;color:var(--c3);line-height:1.6;margin-bottom:24px;">Deposits are non-refundable unless cancelled 48+ hours before your booking. The deposit counts toward your minimum spend on the night.</p>
+    </div>
+    <div class="booking-bottom">
+      <div class="booking-bottom-row">
+        <div>
+          <div class="booking-bottom-label">Deposit today</div>
+          <div class="booking-bottom-amount" id="bottomAmt">£500</div>
+        </div>
+        <button class="pay-btn" id="payBtn" onclick="processPayment()">
+          🍎 Apple Pay
+        </button>
+      </div>
+      <div class="secure-note">🔒 Secured by Stripe · No card details stored</div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: CONFIRMATION ═══ -->
+  <div class="screen" id="screen-confirmation">
+    <div class="confirm-scroll">
+      <div class="confirm-check">✓</div>
+      <div class="confirm-label">BOOKING CONFIRMED</div>
+      <div class="confirm-heading">You're on the list.</div>
+      <div class="confirm-sub">Arrive at <span id="confArrival">22:00</span>, say your name at the door. That's all you need.</div>
+      <div class="confirm-card">
+        <div class="confirm-card-header">
+          <div>
+            <div class="confirm-venue-name" id="confVenue">Maddox</div>
+            <div class="confirm-venue-loc">Mayfair · London</div>
+          </div>
+          <div class="confirm-table-badge">
+            <div class="confirm-table-lbl">TABLE</div>
+            <div class="confirm-table-num" id="confTable">T6</div>
+          </div>
+        </div>
+        <div class="confirm-details">
+          <div class="confirm-detail"><div class="confirm-detail-label">DATE</div><div class="confirm-detail-val" id="confDate">Wed 27 May 2026</div></div>
+          <div class="confirm-detail"><div class="confirm-detail-label">ARRIVAL</div><div class="confirm-detail-val" id="confArrival2">22:00</div></div>
+          <div class="confirm-detail"><div class="confirm-detail-label">PARTY</div><div class="confirm-detail-val" id="confParty">4 guests</div></div>
+          <div class="confirm-detail"><div class="confirm-detail-label">SECTION</div><div class="confirm-detail-val" id="confSection">Main Floor</div></div>
+          <div class="confirm-detail"><div class="confirm-detail-label">MIN SPEND</div><div class="confirm-detail-val gold" id="confMin">£2,000</div></div>
+          <div class="confirm-detail"><div class="confirm-detail-label">DEPOSIT PAID</div><div class="confirm-detail-val" id="confDeposit">£500</div></div>
+        </div>
+        <div class="confirm-ref">
+          <div class="confirm-ref-label">BOOKING REFERENCE</div>
+          <div class="confirm-ref-val" id="confRef">SERA-2026-04821</div>
+        </div>
+        <div class="confirm-qr">
+          <div class="qr-box" id="qrBox"></div>
+          <div class="qr-label">Show at the door or say your name</div>
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn-share" onclick="shareBooking()">Share</button>
+        <button class="btn-primary" style="flex:2;" onclick="goTo('screen-home')">Done</button>
+      </div>
+      <div class="confirm-note">You'll receive an SMS reminder 2 hours before your booking.</div>
+      <div style="height:24px;"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: BOOKINGS TAB ═══ -->
+  <div class="screen" id="screen-bookings">
+    <div class="bookings-header">
+      <div class="bookings-title">My Bookings</div>
+    </div>
+    <div class="scroll-content" style="padding: 4px 20px 20px;">
+      <div style="font-size:9px;color:var(--c3);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;">UPCOMING</div>
+      <div class="my-booking-card">
+        <div class="mbc-header">
+          <div>
+            <div class="mbc-venue">Maddox</div>
+            <div class="mbc-sub">Mayfair · Table T6</div>
+          </div>
+          <div class="mbc-status" style="background:var(--greenD);color:var(--green);">Confirmed</div>
+        </div>
+        <div class="mbc-details">
+          <div class="mbc-detail"><span>📅</span><span class="mbc-detail-text">Wed 27 May 2026</span></div>
+          <div class="mbc-detail"><span>🕙</span><span class="mbc-detail-text">Arrive 22:00</span></div>
+          <div class="mbc-detail"><span>👥</span><span class="mbc-detail-text">4 guests</span></div>
+          <div class="mbc-detail"><span style="color:var(--gold);">£</span><span class="mbc-detail-text" style="color:var(--gold);">£2,000 min</span></div>
+        </div>
+        <div class="mbc-footer">
+          <span class="mbc-ref">SERA-2026-04821</span>
+          <span class="mbc-view">View →</span>
+        </div>
+      </div>
+      <div style="font-size:9px;color:var(--c3);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;margin-top:8px;">PAST</div>
+      <div class="my-booking-card" style="opacity:0.6;">
+        <div class="mbc-header">
+          <div>
+            <div class="mbc-venue">Tape London</div>
+            <div class="mbc-sub">Mayfair · Table T2</div>
+          </div>
+          <div class="mbc-status" style="background:rgba(245,240,232,0.07);color:var(--c3);">Completed</div>
+        </div>
+        <div class="mbc-details">
+          <div class="mbc-detail"><span>📅</span><span class="mbc-detail-text">Sat 17 May 2026</span></div>
+          <div class="mbc-detail"><span>🕙</span><span class="mbc-detail-text">Arrived 22:45</span></div>
+          <div class="mbc-detail"><span>👥</span><span class="mbc-detail-text">6 guests</span></div>
+          <div class="mbc-detail"><span>£</span><span class="mbc-detail-text">£3,420 spent</span></div>
+        </div>
+        <div class="mbc-footer">
+          <span class="mbc-ref">SERA-2026-03195</span>
+          <span class="mbc-view">View →</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-item" onclick="switchTab('home')"><span class="tab-icon">⊞</span><span class="tab-label">Venues</span></button>
+      <button class="tab-item active" onclick="switchTab('bookings')"><span class="tab-icon">📋</span><span class="tab-label">Bookings</span></button>
+      <button class="tab-item" onclick="switchTab('profile')"><span class="tab-icon">○</span><span class="tab-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: PROFILE TAB ═══ -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-header">
+      <div class="profile-avatar">K</div>
+      <div class="profile-name">Kai Hale</div>
+      <div class="profile-phone">+44 7700 900 123</div>
+      <span class="profile-city-badge">London</span>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-val">2</div><div class="profile-stat-lbl">Bookings</div></div>
+      <div class="profile-stat"><div class="profile-stat-val gold">£0</div><div class="profile-stat-lbl">Earned</div></div>
+      <div class="profile-stat"><div class="profile-stat-val">0</div><div class="profile-stat-lbl">Referrals</div></div>
+    </div>
+    <div class="scroll-content">
+      <div style="padding: 0 20px 16px;">
+        <div style="font-size:9px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">YOUR INVITE CODE</div>
+        <div class="referral-card">
+          <div class="referral-code-box"><div class="referral-code">SERA-KAI4821</div></div>
+          <div class="referral-earn">You earn 1% of every booking your invited friends make — permanently, in any city, at any venue.</div>
+          <button class="btn-primary" onclick="alert('Link copied: https://sera.app/invite/KAI4821')">Share your invite code</button>
+        </div>
+      </div>
+      <div style="padding: 0 20px 16px;">
+        <div style="font-size:9px;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">ACCOUNT</div>
+        <div class="menu-card">
+          <div class="menu-item"><span class="menu-item-left">Notifications</span><div class="menu-item-right"><span class="menu-item-val">On</span><span class="menu-item-arrow">›</span></div></div>
+          <div class="menu-item"><span class="menu-item-left">Primary city</span><div class="menu-item-right"><span class="menu-item-val">London</span><span class="menu-item-arrow">›</span></div></div>
+          <div class="menu-item"><span class="menu-item-left">Payment methods</span><div class="menu-item-right"><span class="menu-item-val">Manage</span><span class="menu-item-arrow">›</span></div></div>
+          <div class="menu-item"><span class="menu-item-left">Privacy & data</span><div class="menu-item-right"><span class="menu-item-arrow">›</span></div></div>
+          <div class="menu-item" style="border:none;"><span class="menu-item-left">Support</span><div class="menu-item-right"><span class="menu-item-arrow">›</span></div></div>
+        </div>
+      </div>
+      <div class="signout-btn" onclick="goTo('screen-welcome')">Sign out</div>
+      <div style="text-align:center;font-size:10px;color:var(--c4);padding:16px 0 32px;">SERA · v1.0.0 · Silvar Ltd · Company No. 16798540</div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-item" onclick="switchTab('home')"><span class="tab-icon">⊞</span><span class="tab-label">Venues</span></button>
+      <button class="tab-item" onclick="switchTab('bookings')"><span class="tab-icon">📋</span><span class="tab-label">Bookings</span></button>
+      <button class="tab-item active" onclick="switchTab('profile')"><span class="tab-icon">○</span><span class="tab-label">Profile</span></button>
+    </div>
+  </div>
+
+</div><!-- /phone-shell -->
+
+<script>
+// ── State ──────────────────────────────────────────────────
+let currentScreen = 'screen-welcome';
+let selectedTableData = { id:'T6', min:2000, cap:'4–10', section:'Main Floor', venue:'Maddox' };
+let partySize = 4;
+let selectedTime = '22:00';
+
+// ── Navigation ─────────────────────────────────────────────
+function goTo(id) {
+  document.getElementById(currentScreen).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+}
+
+function switchTab(tab) {
+  const map = { home:'screen-home', bookings:'screen-bookings', profile:'screen-profile' };
+  goTo(map[tab]);
+}
+
+// ── Status bar clock ───────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('statusTime').textContent = h+':'+m;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// Set home date
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now = new Date();
+document.getElementById('homeDate').textContent =
+  days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' · London';
+
+// ── OTP input ──────────────────────────────────────────────
+function otpInput(el, idx) {
+  el.classList.toggle('filled', el.value !== '');
+  if (el.value && idx < 5) document.getElementById('otp'+(idx+1)).focus();
+}
+function otpKey(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) document.getElementById('otp'+(idx-1)).focus();
+}
+
+// ── Venue open ─────────────────────────────────────────────
+const venueData = {
+  maddox: { name:'Maddox', min:'£1,500', music:'Hip-hop' },
+  tape:   { name:'Tape London', min:'£1,000', music:'R&B' },
+  cirque: { name:'Cirque le Soir', min:'£1,000', music:'Open format' },
+};
+function openVenue(v) {
+  const d = venueData[v];
+  document.getElementById('floorVenueName').textContent = d.name;
+  document.getElementById('floorMinSpend').textContent = d.min;
+  document.getElementById('floorMusic').textContent = d.music;
+  goTo('screen-floor');
+}
+
+// ── Table selection ────────────────────────────────────────
+function selectTable(g) {
+  const status = g.dataset.status;
+  if (status === 'booked' || status === 'blocked') return;
+  const id = g.dataset.id;
+  const min = parseInt(g.dataset.min);
+  const cap = g.dataset.cap;
+  const section = g.dataset.section;
+  selectedTableData = { id, min, cap, section, venue: document.getElementById('floorVenueName').textContent };
+  // Update drawer
+  document.getElementById('drawerRef').textContent = id;
+  document.getElementById('drawerSection').textContent = section;
+  document.getElementById('drawerMin').textContent = '£'+min.toLocaleString();
+  document.getElementById('drawerCap').textContent = cap + ' guests';
+  document.getElementById('drawerSec2').textContent = section;
+  document.getElementById('drawerDeposit').textContent = '£'+Math.round(min*0.25).toLocaleString();
+  document.getElementById('drawerBookBtn').textContent = 'Book Table ' + id;
+  // Highlight
+  document.querySelectorAll('.table-rect').forEach(r => {
+    r.style.filter = '';
+  });
+  g.querySelector('.table-rect').style.filter = 'drop-shadow(0 0 6px rgba(201,168,76,0.8))';
+  // Open drawer
+  document.getElementById('drawerBg').classList.add('open');
+  setTimeout(() => document.getElementById('tableDrawer').classList.add('open'), 10);
+}
+
+function closeDrawer() {
+  document.getElementById('tableDrawer').classList.remove('open');
+  setTimeout(() => { document.getElementById('drawerBg').classList.remove('open'); }, 300);
+  document.querySelectorAll('.table-rect').forEach(r => r.style.filter = '');
+}
+
+// ── Book table ─────────────────────────────────────────────
+function bookTable() {
+  closeDrawer();
+  const td = selectedTableData;
+  const min = td.min;
+  const deposit = Math.round(min * 0.25);
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const dateStr = days[tomorrow.getDay()].slice(0,3)+' '+tomorrow.getDate()+' '+months[tomorrow.getMonth()];
+  // Fill booking screen
+  document.getElementById('bookingVenue').textContent = td.venue;
+  document.getElementById('bookingTableNum').textContent = td.id;
+  document.getElementById('bookingDate').textContent = dateStr;
+  document.getElementById('bookingSection').textContent = td.section;
+  document.getElementById('bookingMin').textContent = '£'+min.toLocaleString();
+  document.getElementById('bookingCap').textContent = td.cap + ' guests';
+  document.getElementById('depositAmt').textContent = '£'+deposit.toLocaleString();
+  document.getElementById('depositRem').textContent = '£'+(min-deposit).toLocaleString();
+  document.getElementById('depositTotal').textContent = '£'+min.toLocaleString();
+  document.getElementById('bottomAmt').textContent = '£'+deposit.toLocaleString();
+  partySize = 4;
+  document.getElementById('partyNum').textContent = partySize;
+  goTo('screen-booking');
+}
+
+function adjustParty(delta) {
+  partySize = Math.max(1, Math.min(20, partySize + delta));
+  document.getElementById('partyNum').textContent = partySize;
+}
+
+function selectTime(el) {
+  document.querySelectorAll('.time-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selectedTime = el.textContent;
+}
+
+// ── Payment ────────────────────────────────────────────────
+function processPayment() {
+  const btn = document.getElementById('payBtn');
+  btn.innerHTML = '<div class="spinner"></div>';
+  btn.disabled = true;
+  setTimeout(() => {
+    const td = selectedTableData;
+    const min = td.min;
+    const deposit = Math.round(min*0.25);
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    const dateStr = days[tomorrow.getDay()].slice(0,3)+' '+tomorrow.getDate()+' '+months[tomorrow.getMonth()]+' 2026';
+    const ref = 'SERA-2026-0' + (Math.floor(Math.random()*9000)+1000);
+    // Fill confirmation
+    document.getElementById('confVenue').textContent = td.venue;
+    document.getElementById('confTable').textContent = td.id;
+    document.getElementById('confDate').textContent = dateStr;
+    document.getElementById('confArrival').textContent = selectedTime;
+    document.getElementById('confArrival2').textContent = selectedTime;
+    document.getElementById('confParty').textContent = partySize + ' guests';
+    document.getElementById('confSection').textContent = td.section;
+    document.getElementById('confMin').textContent = '£'+min.toLocaleString();
+    document.getElementById('confDeposit').textContent = '£'+deposit.toLocaleString();
+    document.getElementById('confRef').textContent = ref;
+    generateQR();
+    btn.innerHTML = '🍎 Apple Pay';
+    btn.disabled = false;
+    goTo('screen-confirmation');
+  }, 1800);
+}
+
+// ── QR Code generator (simplified) ────────────────────────
+function generateQR() {
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  const pattern = [1,1,1,1,1,1,1,0,1,0,0,1,0,1,1,1,1,1,1,1,1,0,1,0,0,1,0,1,1,0,0,0,1,0,1,0,1,0,0,0,1,1,0,1,1,0,0,0,1,0,1,0,1,0,0,1,0,1,1,0,0,1,1];
+  for (let i = 0; i < 64; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'qr-cell' + (pattern[i % pattern.length] ? ' on' : '');
+    box.appendChild(cell);
+  }
+}
+
+function shareBooking() {
+  const ref = document.getElementById('confRef').textContent;
+  if (navigator.share) {
+    navigator.share({ title: 'SERA Booking', text: 'I just booked a table at ' + document.getElementById('confVenue').textContent + '. Ref: ' + ref });
+  } else {
+    alert('Booking reference: ' + ref);
+  }
+}
+
+// City pills
+document.querySelectorAll('.city-pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.city-pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
